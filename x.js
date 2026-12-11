@@ -1,5 +1,4 @@
-export default async function handler(req, res) {
-  // Atur header CORS agar bisa diakses dari mana saja
+module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
@@ -8,12 +7,10 @@ export default async function handler(req, res) {
     return res.status(200).end();
   }
 
-  // Helper agar selalu mengembalikan status 200 OK
   const sendJson = (obj) => res.status(200).json(obj);
 
-  // Ganti dengan URL dan Key Supabase kamu
   const SUPABASE_URL = "https://mdbskyfbgrtcfvdmtwie.supabase.co";
-  const SUPABASE_KEY = "sb_secret_nKCdADrneUDPRz7cQnb0BQ_U45f4xtM";
+  const SUPABASE_KEY = "sb_publishable_J-D2SnRmHapvW77FH6Lffg_Mhp-zskL";
 
   if (req.method !== "POST") {
     return sendJson({ valid: false, message: "Gunakan metode POST" });
@@ -34,7 +31,6 @@ export default async function handler(req, res) {
   };
 
   try {
-    // 1. Cek key di Supabase
     const checkRes = await fetch(
       `${SUPABASE_URL}/rest/v1/license_keys?key_string=eq.${encodeURIComponent(key)}&select=*`,
       { headers }
@@ -55,7 +51,6 @@ export default async function handler(req, res) {
       return sendJson({ valid: false, message: "License key sudah kedaluwarsa" });
     }
 
-    // 2. Jika HWID Lock OFF
     if (!license.hwid_enabled) {
       return sendJson({
         valid: true,
@@ -64,7 +59,6 @@ export default async function handler(req, res) {
       });
     }
 
-    // 3. Jika HWID Lock ON
     if (!hwid) {
       return sendJson({ valid: false, message: "HWID perangkat wajib diisi" });
     }
@@ -85,7 +79,6 @@ export default async function handler(req, res) {
       });
     }
 
-    // 4. Daftarkan HWID baru ke Supabase
     const updatedHwids = [...currentHwids, hwid];
     const updateRes = await fetch(
       `${SUPABASE_URL}/rest/v1/license_keys?id=eq.${license.id}`,
@@ -108,4 +101,4 @@ export default async function handler(req, res) {
   } catch (err) {
     return sendJson({ valid: false, message: "Terjadi kesalahan pada server" });
   }
-}
+};
