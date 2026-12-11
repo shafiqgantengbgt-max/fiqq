@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "x.js": {
+      "runtime": "@vercel/node@3"
+    }
+  }
+}
