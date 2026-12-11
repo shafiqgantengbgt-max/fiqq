@@ -1,7 +1,15 @@
 {
-  "functions": {
-    "x.js": {
-      "runtime": "@vercel/node@3"
+  "version": 2,
+  "builds": [
+    {
+      "src": "x.js",
+      "use": "@vercel/node"
     }
-  }
+  ],
+  "routes": [
+    {
+      "src": "/x.js",
+      "dest": "/x.js"
+    }
+  ]
 }
